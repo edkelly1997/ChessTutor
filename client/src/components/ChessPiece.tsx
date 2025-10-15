@@ -8,20 +8,20 @@ export interface ChessPieceProps {
 
 const pieceSymbols: Record<PieceColor, Record<PieceType, string>> = {
   white: {
-    king: "♔",
-    queen: "♕",
-    rook: "♖",
-    bishop: "♗",
-    knight: "♘",
-    pawn: "♙",
-  },
-  black: {
     king: "♚",
     queen: "♛",
     rook: "♜",
     bishop: "♝",
     knight: "♞",
     pawn: "♟",
+  },
+  black: {
+    king: "♔",
+    queen: "♕",
+    rook: "♖",
+    bishop: "♗",
+    knight: "♘",
+    pawn: "♙",
   },
 };
 
@@ -39,9 +39,9 @@ export function ChessPiece({ type, color, selected }: ChessPieceProps) {
       style={{
         filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.4))",
         textShadow: color === "white" 
-          ? "-1px -1px 0 rgba(0,0,0,0.4), 1px -1px 0 rgba(0,0,0,0.4), -1px 1px 0 rgba(0,0,0,0.4), 1px 1px 0 rgba(0,0,0,0.4), 0 2px 3px rgba(0,0,0,0.5)" 
-          : "0 1px 2px rgba(255,255,255,0.2)",
-        WebkitTextStroke: color === "white" ? "0.5px rgba(0,0,0,0.6)" : "none"
+          ? "-0.5px -0.5px 0 rgba(0,0,0,0.5), 0.5px -0.5px 0 rgba(0,0,0,0.5), -0.5px 0.5px 0 rgba(0,0,0,0.5), 0.5px 0.5px 0 rgba(0,0,0,0.5), 0 2px 3px rgba(0,0,0,0.5)" 
+          : "-0.5px -0.5px 0 rgba(0,0,0,0.8), 0.5px -0.5px 0 rgba(0,0,0,0.8), -0.5px 0.5px 0 rgba(0,0,0,0.8), 0.5px 0.5px 0 rgba(0,0,0,0.8)",
+        WebkitTextStroke: color === "white" ? "0.5px rgba(0,0,0,0.6)" : "0.5px rgba(0,0,0,0.8)"
       }}
     >
       {symbol}
