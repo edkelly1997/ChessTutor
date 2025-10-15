@@ -24,16 +24,16 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <header className="border-b border-border p-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-serif font-semibold text-foreground" data-testid="text-title">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-2xl font-serif font-semibold text-foreground truncate" data-testid="text-title">
               Wooden Chess
             </h1>
-            <p className="text-sm text-muted-foreground" data-testid="text-subtitle">
+            <p className="text-xs sm:text-sm text-muted-foreground hidden sm:block" data-testid="text-subtitle">
               Classic elegance meets modern web
             </p>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
             <GameControls onReset={handleReset} onSettings={handleSettings} />
             <ThemeToggle />
           </div>

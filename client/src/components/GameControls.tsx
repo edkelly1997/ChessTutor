@@ -8,7 +8,7 @@ export interface GameControlsProps {
 
 export function GameControls({ onReset, onSettings }: GameControlsProps) {
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex items-center gap-2">
       <Button
         variant="outline"
         size="default"
@@ -17,7 +17,8 @@ export function GameControls({ onReset, onSettings }: GameControlsProps) {
         className="gap-2"
       >
         <RotateCcw className="w-4 h-4" />
-        New Game
+        <span className="hidden sm:inline">New Game</span>
+        <span className="sm:hidden">Reset</span>
       </Button>
       <Button
         variant="outline"

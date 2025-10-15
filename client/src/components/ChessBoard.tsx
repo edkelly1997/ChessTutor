@@ -88,15 +88,15 @@ export function ChessBoard({ onMove }: ChessBoardProps) {
   };
 
   return (
-    <div className="flex flex-col items-center gap-8 p-8">
-      <div className="relative">
+    <div className="flex flex-col items-center gap-4 p-4 w-full max-w-2xl mx-auto">
+      <div className="relative w-full">
         <div 
-          className="relative bg-gradient-to-br from-[hsl(25,40%,25%)] to-[hsl(25,35%,20%)] p-6 rounded-sm"
+          className="relative bg-gradient-to-br from-[hsl(25,40%,25%)] to-[hsl(25,35%,20%)] p-3 sm:p-6 rounded-sm w-full"
           style={{
             boxShadow: "inset 0 2px 4px rgba(0,0,0,0.3), 0 8px 16px rgba(0,0,0,0.4)"
           }}
         >
-          <div className="grid grid-cols-8 gap-0 border-2 border-[hsl(25,35%,18%)]">
+          <div className="grid grid-cols-8 gap-0 border-2 border-[hsl(25,35%,18%)] aspect-square w-full">
             {ranks.map((rank, rowIndex) => (
               files.map((file, colIndex) => {
                 const isLight = (rowIndex + colIndex) % 2 === 0;
@@ -110,12 +110,12 @@ export function ChessBoard({ onMove }: ChessBoardProps) {
                     data-testid={`square-${file}${rank}`}
                     onClick={() => handleSquareClick(rowIndex, colIndex)}
                     className={`
-                      relative w-16 h-16 sm:w-20 sm:h-20 transition-all duration-200
+                      relative w-full aspect-square transition-all duration-200
                       ${isLight 
                         ? "bg-[hsl(35,45%,88%)]" 
                         : "bg-[hsl(25,35%,45%)]"
                       }
-                      ${selected ? "ring-4 ring-[hsl(45,85%,60%)] ring-inset" : ""}
+                      ${selected ? "ring-2 sm:ring-4 ring-[hsl(45,85%,60%)] ring-inset" : ""}
                       ${isLastMoveSquare ? "bg-[hsl(200,60%,70%)]/30" : ""}
                       hover:brightness-95 active:brightness-90
                     `}
@@ -134,12 +134,12 @@ export function ChessBoard({ onMove }: ChessBoardProps) {
                     )}
                     
                     {rowIndex === 7 && (
-                      <span className="absolute bottom-1 right-1 text-xs font-medium opacity-40">
+                      <span className="absolute bottom-0.5 right-0.5 sm:bottom-1 sm:right-1 text-[10px] sm:text-xs font-medium opacity-40">
                         {file}
                       </span>
                     )}
                     {colIndex === 0 && (
-                      <span className="absolute top-1 left-1 text-xs font-medium opacity-40">
+                      <span className="absolute top-0.5 left-0.5 sm:top-1 sm:left-1 text-[10px] sm:text-xs font-medium opacity-40">
                         {rank}
                       </span>
                     )}

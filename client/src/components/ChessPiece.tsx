@@ -31,7 +31,7 @@ export function ChessPiece({ type, color, selected }: ChessPieceProps) {
   return (
     <div
       className={`
-        absolute inset-0 flex items-center justify-center text-5xl sm:text-6xl
+        absolute inset-0 flex items-center justify-center text-3xl sm:text-5xl md:text-6xl
         transition-all duration-200
         ${selected ? "scale-110" : "scale-100"}
         ${color === "white" ? "text-[hsl(0,0%,98%)]" : "text-[hsl(0,0%,15%)]"}
@@ -41,7 +41,7 @@ export function ChessPiece({ type, color, selected }: ChessPieceProps) {
         textShadow: color === "white" 
           ? "-1px -1px 0 rgba(0,0,0,0.4), 1px -1px 0 rgba(0,0,0,0.4), -1px 1px 0 rgba(0,0,0,0.4), 1px 1px 0 rgba(0,0,0,0.4), 0 2px 3px rgba(0,0,0,0.5)" 
           : "0 1px 2px rgba(255,255,255,0.2)",
-        WebkitTextStroke: color === "white" ? "1px rgba(0,0,0,0.6)" : "none"
+        WebkitTextStroke: color === "white" ? "0.5px rgba(0,0,0,0.6)" : "none"
       }}
     >
       {symbol}
