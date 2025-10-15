@@ -1,0 +1,49 @@
+import { PieceType, PieceColor } from "./ChessBoard";
+
+export interface ChessPieceProps {
+  type: PieceType;
+  color: PieceColor;
+  selected?: boolean;
+}
+
+const pieceSymbols: Record<PieceColor, Record<PieceType, string>> = {
+  white: {
+    king: "♔",
+    queen: "♕",
+    rook: "♖",
+    bishop: "♗",
+    knight: "♘",
+    pawn: "♙",
+  },
+  black: {
+    king: "♚",
+    queen: "♛",
+    rook: "♜",
+    bishop: "♝",
+    knight: "♞",
+    pawn: "♟",
+  },
+};
+
+export function ChessPiece({ type, color, selected }: ChessPieceProps) {
+  const symbol = pieceSymbols[color][type];
+
+  return (
+    <div
+      className={`
+        absolute inset-0 flex items-center justify-center text-5xl sm:text-6xl
+        transition-all duration-200
+        ${selected ? "scale-110" : "scale-100"}
+        ${color === "white" ? "text-[hsl(0,0%,95%)]" : "text-[hsl(0,0%,15%)]"}
+      `}
+      style={{
+        filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.4))",
+        textShadow: color === "white" 
+          ? "0 1px 2px rgba(0,0,0,0.3)" 
+          : "0 1px 2px rgba(255,255,255,0.2)"
+      }}
+    >
+      {symbol}
+    </div>
+  );
+}
