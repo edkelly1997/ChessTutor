@@ -47,6 +47,21 @@ A beautiful wooden chess board web application featuring classic aesthetics with
   - Click anywhere to manually clear all arrows
   - Orange semi-transparent arrows with proper arrowheads
   - SVG-based rendering for crisp display at any zoom level
+- ✅ **Enhanced Interaction Model** - Improved piece movement and UI controls
+  - **Drag-only piece movement** - Pieces can only be moved by clicking and dragging to another square
+    - Click-to-move is disabled to prevent accidental moves
+    - Pieces show valid move indicators when selected (on mousedown)
+    - Move executes only when dragging to a different square
+  - **Right-click drag-only arrows** - Arrows require holding right mouse button while dragging
+    - Two-click arrow creation is disabled for more precise control
+    - Prevents accidental arrow creation
+  - **Right-click to deselect** - Single right-click on selected piece clears selection
+    - Deselects the piece and hides valid move indicators
+    - Provides quick way to cancel a move without dragging
+  - **Improved square label visibility** - Coordinate labels adapt to square color
+    - Dark text (#333) on light squares for better contrast
+    - White text on dark squares for optimal readability
+    - Higher opacity (80%) for clearer visibility
 
 ## User Preferences
 
