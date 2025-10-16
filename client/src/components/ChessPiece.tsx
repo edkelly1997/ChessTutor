@@ -8,12 +8,12 @@ export interface ChessPieceProps {
 
 const pieceSymbols: Record<PieceColor, Record<PieceType, string>> = {
   white: {
-    king: "♚",
-    queen: "♛",
-    rook: "♜",
-    bishop: "♝",
-    knight: "♞",
-    pawn: "♟",
+    king: "♔",
+    queen: "♕",
+    rook: "♖",
+    bishop: "♗",
+    knight: "♘",
+    pawn: "♙",
   },
   black: {
     king: "♚",
