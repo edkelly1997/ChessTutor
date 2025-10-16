@@ -79,11 +79,9 @@ export default function Home() {
                   {currentTurn === "white" ? "White" : "Black"}'s Turn
                   {isCheck && <span className="text-red-600 dark:text-red-400 ml-2" data-testid="text-check">- Check!</span>}
                 </p>
-                {moveCount > 0 && (
-                  <p className="text-sm text-muted-foreground mt-1" data-testid="text-move-count">
-                    Move {moveCount}
-                  </p>
-                )}
+                <p className="text-sm text-muted-foreground mt-1 h-5" data-testid="text-move-count">
+                  {moveCount > 0 ? `Move ${moveCount}` : '\u00A0'}
+                </p>
               </>
             )}
           </div>
