@@ -62,6 +62,23 @@ A beautiful wooden chess board web application featuring classic aesthetics with
     - Dark text (#333) on light squares for better contrast
     - White text on dark squares for optimal readability
     - Higher opacity (80%) for clearer visibility
+- ✅ **Best Move Arrow Visualization** - Computer suggestion displayed on board
+  - **Green/blue arrow** shows Stockfish's recommended best move
+  - Parses algebraic notation (e.g., "e2e4") to board coordinates automatically
+  - **Toggle button** to show/hide the best move arrow independently
+  - Automatically disables when no suggestion available or game is over
+  - Arrow clears on API errors to prevent stale suggestions
+  - Renders alongside user-drawn orange arrows without interference
+- ✅ **Analysis Panel Toggle** - Collapsible analysis section for cleaner UI
+  - **Dedicated toggle button** to show/hide the entire analysis panel
+  - Analysis panel displays on right side (desktop) or below board (mobile)
+  - Responsive design maintains usability when hidden
+  - Useful for focused gameplay without distractions
+- ✅ **Enhanced Layout Alignment** - Improved visual cohesion
+  - Flexbox-based responsive layout with tighter spacing
+  - Analysis panel top aligns with chess board top on desktop
+  - Smooth transitions between mobile and desktop layouts
+  - Control buttons positioned above board for easy access
 
 ## User Preferences
 
