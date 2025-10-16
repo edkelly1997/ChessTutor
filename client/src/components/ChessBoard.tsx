@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ChessPiece } from "./ChessPiece";
+import { isValidMove, getValidMoves } from "@/lib/chessLogic";
 
 export type PieceType = "king" | "queen" | "rook" | "bishop" | "knight" | "pawn";
 export type PieceColor = "white" | "black";
@@ -21,7 +22,7 @@ export interface ChessBoardProps {
 const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
 const ranks = ["8", "7", "6", "5", "4", "3", "2", "1"];
 
-const initialBoard: (Piece | null)[][] = [
+const createInitialBoard = (): (Piece | null)[][] => [
   [
     { type: "rook", color: "black" },
     { type: "knight", color: "black" },
@@ -32,12 +33,12 @@ const initialBoard: (Piece | null)[][] = [
     { type: "knight", color: "black" },
     { type: "rook", color: "black" },
   ],
-  Array(8).fill({ type: "pawn", color: "black" }),
+  Array.from({ length: 8 }, () => ({ type: "pawn", color: "black" })),
   Array(8).fill(null),
   Array(8).fill(null),
   Array(8).fill(null),
   Array(8).fill(null),
-  Array(8).fill({ type: "pawn", color: "white" }),
+  Array.from({ length: 8 }, () => ({ type: "pawn", color: "white" })),
   [
     { type: "rook", color: "white" },
     { type: "knight", color: "white" },
@@ -51,9 +52,10 @@ const initialBoard: (Piece | null)[][] = [
 ];
 
 export function ChessBoard({ onMove }: ChessBoardProps) {
-  const [board, setBoard] = useState<(Piece | null)[][]>(initialBoard);
+  const [board, setBoard] = useState<(Piece | null)[][]>(createInitialBoard);
   const [selectedSquare, setSelectedSquare] = useState<Position | null>(null);
   const [lastMove, setLastMove] = useState<{ from: Position; to: Position } | null>(null);
+  const [validMoves, setValidMoves] = useState<Position[]>([]);
 
   const handleSquareClick = (row: number, col: number) => {
     const clickedPiece = board[row][col];
@@ -61,18 +63,31 @@ export function ChessBoard({ onMove }: ChessBoardProps) {
     if (selectedSquare) {
       const from = selectedSquare;
       const to = { row, col };
+      const piece = board[from.row][from.col];
 
-      const newBoard = board.map(r => [...r]);
-      newBoard[to.row][to.col] = newBoard[from.row][from.col];
-      newBoard[from.row][from.col] = null;
-      
-      setBoard(newBoard);
-      setLastMove({ from, to });
-      setSelectedSquare(null);
-      
-      onMove?.(from, to);
+      if (piece && isValidMove(board, from, to, piece)) {
+        const newBoard = board.map(r => [...r]);
+        newBoard[to.row][to.col] = newBoard[from.row][from.col];
+        newBoard[from.row][from.col] = null;
+        
+        setBoard(newBoard);
+        setLastMove({ from, to });
+        setSelectedSquare(null);
+        setValidMoves([]);
+        
+        onMove?.(from, to);
+      } else {
+        if (clickedPiece && clickedPiece.color === piece?.color) {
+          setSelectedSquare({ row, col });
+          setValidMoves(getValidMoves(board, { row, col }));
+        } else {
+          setSelectedSquare(null);
+          setValidMoves([]);
+        }
+      }
     } else if (clickedPiece) {
       setSelectedSquare({ row, col });
+      setValidMoves(getValidMoves(board, { row, col }));
     }
   };
 
@@ -85,6 +100,10 @@ export function ChessBoard({ onMove }: ChessBoardProps) {
       (lastMove?.from.row === row && lastMove?.from.col === col) ||
       (lastMove?.to.row === row && lastMove?.to.col === col)
     );
+  };
+
+  const isValidMoveSquare = (row: number, col: number) => {
+    return validMoves.some(move => move.row === row && move.col === col);
   };
 
   return (
@@ -103,6 +122,7 @@ export function ChessBoard({ onMove }: ChessBoardProps) {
                 const piece = board[rowIndex][colIndex];
                 const selected = isSelected(rowIndex, colIndex);
                 const isLastMoveSquare = isLastMove(rowIndex, colIndex);
+                const isValidMove = isValidMoveSquare(rowIndex, colIndex);
 
                 return (
                   <button
@@ -131,6 +151,19 @@ export function ChessBoard({ onMove }: ChessBoardProps) {
                         color={piece.color}
                         selected={selected}
                       />
+                    )}
+                    
+                    {isValidMove && (
+                      <div
+                        className={`absolute inset-0 flex items-center justify-center pointer-events-none`}
+                        data-testid={`valid-move-${file}${rank}`}
+                      >
+                        <div
+                          className={`
+                            ${piece ? "w-full h-full rounded-md ring-4 ring-[hsl(140,45%,55%)]/70" : "w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-[hsl(140,45%,55%)]/70"}
+                          `}
+                        />
+                      </div>
                     )}
                     
                     {rowIndex === 7 && (
