@@ -34,7 +34,7 @@ export function BestMoveDisplay({ fen, disabled, currentTurn, moveCount }: BestM
     lastFenRef.current = fen;
 
     try {
-      const response = await fetch(`https://stockfish.online/api/s/v2.php?fen=${encodeURIComponent(fen)}&depth=20`);
+      const response = await fetch(`https://stockfish.online/api/s/v2.php?fen=${encodeURIComponent(fen)}&depth=16`);
       const data: StockfishResponse = await response.json();
 
       console.log("Stockfish response:", data);
