@@ -17,6 +17,7 @@ export interface Position {
 
 export interface ChessBoardProps {
   onMove?: (from: Position, to: Position) => void;
+  onTurnChange?: (turn: PieceColor) => void;
 }
 
 const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
@@ -51,11 +52,12 @@ const createInitialBoard = (): (Piece | null)[][] => [
   ],
 ];
 
-export function ChessBoard({ onMove }: ChessBoardProps) {
+export function ChessBoard({ onMove, onTurnChange }: ChessBoardProps) {
   const [board, setBoard] = useState<(Piece | null)[][]>(createInitialBoard);
   const [selectedSquare, setSelectedSquare] = useState<Position | null>(null);
   const [lastMove, setLastMove] = useState<{ from: Position; to: Position } | null>(null);
   const [validMoves, setValidMoves] = useState<Position[]>([]);
+  const [currentTurn, setCurrentTurn] = useState<PieceColor>("white");
 
   const handleSquareClick = (row: number, col: number) => {
     const clickedPiece = board[row][col];
@@ -65,7 +67,7 @@ export function ChessBoard({ onMove }: ChessBoardProps) {
       const to = { row, col };
       const piece = board[from.row][from.col];
 
-      if (piece && isValidMove(board, from, to, piece)) {
+      if (piece && piece.color === currentTurn && isValidMove(board, from, to, piece)) {
         const newBoard = board.map(r => [...r]);
         newBoard[to.row][to.col] = newBoard[from.row][from.col];
         newBoard[from.row][from.col] = null;
@@ -75,9 +77,13 @@ export function ChessBoard({ onMove }: ChessBoardProps) {
         setSelectedSquare(null);
         setValidMoves([]);
         
+        const nextTurn = currentTurn === "white" ? "black" : "white";
+        setCurrentTurn(nextTurn);
+        onTurnChange?.(nextTurn);
+        
         onMove?.(from, to);
       } else {
-        if (clickedPiece && clickedPiece.color === piece?.color) {
+        if (clickedPiece && clickedPiece.color === currentTurn) {
           setSelectedSquare({ row, col });
           setValidMoves(getValidMoves(board, { row, col }));
         } else {
@@ -85,7 +91,7 @@ export function ChessBoard({ onMove }: ChessBoardProps) {
           setValidMoves([]);
         }
       }
-    } else if (clickedPiece) {
+    } else if (clickedPiece && clickedPiece.color === currentTurn) {
       setSelectedSquare({ row, col });
       setValidMoves(getValidMoves(board, { row, col }));
     }

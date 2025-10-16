@@ -1,19 +1,25 @@
 import { useState } from "react";
-import { ChessBoard } from "@/components/ChessBoard";
+import { ChessBoard, PieceColor } from "@/components/ChessBoard";
 import { GameControls } from "@/components/GameControls";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Position } from "@/components/ChessBoard";
 
 export default function Home() {
   const [moveCount, setMoveCount] = useState(0);
+  const [currentTurn, setCurrentTurn] = useState<PieceColor>("white");
 
   const handleMove = (from: Position, to: Position) => {
     setMoveCount(prev => prev + 1);
     console.log(`Move #${moveCount + 1}: from (${from.row}, ${from.col}) to (${to.row}, ${to.col})`);
   };
 
+  const handleTurnChange = (turn: PieceColor) => {
+    setCurrentTurn(turn);
+  };
+
   const handleReset = () => {
     setMoveCount(0);
+    setCurrentTurn("white");
     window.location.reload();
   };
 
@@ -42,15 +48,18 @@ export default function Home() {
 
       <main className="flex-1 flex items-center justify-center">
         <div className="w-full max-w-4xl">
-          <ChessBoard onMove={handleMove} />
-          
-          {moveCount > 0 && (
-            <div className="text-center mt-4" data-testid="text-move-count">
-              <p className="text-sm text-muted-foreground">
-                Moves: {moveCount}
+          <div className="text-center mb-4">
+            <p className="text-lg sm:text-xl font-medium text-foreground" data-testid="text-current-turn">
+              {currentTurn === "white" ? "White" : "Black"}'s Turn
+            </p>
+            {moveCount > 0 && (
+              <p className="text-sm text-muted-foreground mt-1" data-testid="text-move-count">
+                Move {moveCount}
               </p>
-            </div>
-          )}
+            )}
+          </div>
+          
+          <ChessBoard onMove={handleMove} onTurnChange={handleTurnChange} />
         </div>
       </main>
     </div>
