@@ -340,7 +340,7 @@ export function ChessBoard({ onMove, onTurnChange, onGameEnd, onCheckChange, onB
   };
 
   return (
-    <div className="flex flex-col items-center gap-4 p-4 w-full max-w-2xl mx-auto">
+    <div className="flex flex-col w-full max-w-2xl">
       <div className="relative w-full">
         <div 
           className="relative bg-gradient-to-br from-[hsl(25,40%,25%)] to-[hsl(25,35%,20%)] p-3 sm:p-6 rounded-sm w-full"
