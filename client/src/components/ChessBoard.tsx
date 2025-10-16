@@ -88,10 +88,43 @@ export function ChessBoard({ onMove, onTurnChange, onGameEnd, onCheckChange, onB
   const [arrows, setArrows] = useState<Arrow[]>([]);
   const [arrowStart, setArrowStart] = useState<Position | null>(null);
   const [touchEndSquare, setTouchEndSquare] = useState<Position | null>(null);
+  const [dragStart, setDragStart] = useState<Position | null>(null);
+  const [rightMouseDown, setRightMouseDown] = useState(false);
 
-  const handleSquareRightClick = (e: React.MouseEvent, row: number, col: number) => {
+  const handleSquareMouseDown = (e: React.MouseEvent, row: number, col: number) => {
+    if (e.button === 0) {
+      if (gameOver) return;
+      
+      if (arrows.length > 0) {
+        setArrows([]);
+      }
+      
+      const piece = board[row][col];
+      if (piece && piece.color === currentTurn) {
+        setDragStart({ row, col });
+        setSelectedSquare({ row, col });
+        setValidMoves(getValidMoves(board, { row, col }, gameState));
+      }
+    } else if (e.button === 2) {
+      e.preventDefault();
+      setRightMouseDown(true);
+      setArrowStart({ row, col });
+      
+      if (selectedSquare) {
+        setSelectedSquare(null);
+        setValidMoves([]);
+      }
+    }
+  };
+
+  const handleSquareMouseMove = (e: React.MouseEvent) => {
+    if (e.buttons === 2 && !arrowStart) {
+      setRightMouseDown(true);
+    }
+  };
+
+  const handleSquareContextMenu = (e: React.MouseEvent) => {
     e.preventDefault();
-    setArrowStart({ row, col });
   };
 
   const handleTouchStart = (e: React.TouchEvent, row: number, col: number) => {
@@ -126,16 +159,7 @@ export function ChessBoard({ onMove, onTurnChange, onGameEnd, onCheckChange, onB
 
   const handleTouchEnd = () => {
     if (arrowStart && touchEndSquare && (arrowStart.row !== touchEndSquare.row || arrowStart.col !== touchEndSquare.col)) {
-      handleSquareRightRelease(touchEndSquare.row, touchEndSquare.col);
-    } else {
-      setArrowStart(null);
-    }
-    setTouchEndSquare(null);
-  };
-
-  const handleSquareRightRelease = (row: number, col: number) => {
-    if (arrowStart && (arrowStart.row !== row || arrowStart.col !== col)) {
-      const newArrow = { from: arrowStart, to: { row, col } };
+      const newArrow = { from: arrowStart, to: touchEndSquare };
       const existingIndex = arrows.findIndex(
         a => a.from.row === newArrow.from.row && 
              a.from.col === newArrow.from.col && 
@@ -150,92 +174,107 @@ export function ChessBoard({ onMove, onTurnChange, onGameEnd, onCheckChange, onB
       }
     }
     setArrowStart(null);
+    setTouchEndSquare(null);
   };
 
-  const handleSquareClick = (row: number, col: number) => {
+  const handleSquareMouseUp = (e: React.MouseEvent, row: number, col: number) => {
+    if (e.button === 0) {
+      if (dragStart && (dragStart.row !== row || dragStart.col !== col)) {
+        handlePieceMove(dragStart.row, dragStart.col, row, col);
+      } else if (dragStart && dragStart.row === row && dragStart.col === col) {
+        setDragStart(null);
+      }
+    } else if (e.button === 2) {
+      if (rightMouseDown && arrowStart && (arrowStart.row !== row || arrowStart.col !== col)) {
+        const newArrow = { from: arrowStart, to: { row, col } };
+        const existingIndex = arrows.findIndex(
+          a => a.from.row === newArrow.from.row && 
+               a.from.col === newArrow.from.col && 
+               a.to.row === newArrow.to.row && 
+               a.to.col === newArrow.to.col
+        );
+        
+        if (existingIndex >= 0) {
+          setArrows(arrows.filter((_, i) => i !== existingIndex));
+        } else {
+          setArrows([...arrows, newArrow]);
+        }
+      }
+      setArrowStart(null);
+      setRightMouseDown(false);
+    }
+  };
+
+  const handlePieceMove = (fromRow: number, fromCol: number, toRow: number, toCol: number) => {
     if (gameOver) return;
     
     if (arrows.length > 0) {
       setArrows([]);
     }
-    
-    const clickedPiece = board[row][col];
 
-    if (selectedSquare) {
-      const from = selectedSquare;
-      const to = { row, col };
-      const piece = board[from.row][from.col];
+    const from = { row: fromRow, col: fromCol };
+    const to = { row: toRow, col: toCol };
+    const piece = board[from.row][from.col];
 
-      const isMoveInValidMoves = validMoves.some(move => move.row === row && move.col === col);
-      if (piece && piece.color === currentTurn && isMoveInValidMoves) {
-        const newBoard = board.map(r => [...r]);
-        const newGameState = { ...gameState };
+    if (!piece || piece.color !== currentTurn) return;
+
+    if (isValidMove(board, from, to, piece, gameState)) {
+      const newBoard = board.map(r => [...r]);
+      const newGameState = { ...gameState };
+      
+      if (isCastlingMove(from, to, piece)) {
+        newBoard[to.row][to.col] = newBoard[from.row][from.col];
+        newBoard[from.row][from.col] = null;
         
-        if (isCastlingMove(from, to, piece)) {
-          newBoard[to.row][to.col] = newBoard[from.row][from.col];
-          newBoard[from.row][from.col] = null;
-          
-          const kingSide = to.col > from.col;
-          if (kingSide) {
-            newBoard[to.row][5] = newBoard[to.row][7];
-            newBoard[to.row][7] = null;
-          } else {
-            newBoard[to.row][3] = newBoard[to.row][0];
-            newBoard[to.row][0] = null;
-          }
+        const kingSide = to.col > from.col;
+        if (kingSide) {
+          newBoard[to.row][5] = newBoard[to.row][7];
+          newBoard[to.row][7] = null;
         } else {
-          newBoard[to.row][to.col] = newBoard[from.row][from.col];
-          newBoard[from.row][from.col] = null;
+          newBoard[to.row][3] = newBoard[to.row][0];
+          newBoard[to.row][0] = null;
         }
-        
-        if (piece.type === "king") {
-          newGameState.kingMoved[piece.color] = true;
-        }
-        if (piece.type === "rook") {
-          if (from.col === 0) {
-            newGameState.rookMoved[piece.color].queenside = true;
-          } else if (from.col === 7) {
-            newGameState.rookMoved[piece.color].kingside = true;
-          }
-        }
-        
-        setBoard(newBoard);
-        setGameState(newGameState);
-        setLastMove({ from, to });
-        setSelectedSquare(null);
-        setValidMoves([]);
-        setArrows([]);
-        
-        const nextTurn = currentTurn === "white" ? "black" : "white";
-        const inCheck = isKingInCheck(newBoard, nextTurn, newGameState);
-        setIsCheck(inCheck);
-        onCheckChange?.(inCheck);
-        
-        if (isCheckmate(newBoard, nextTurn, newGameState)) {
-          setGameOver(true);
-          onGameEnd?.(currentTurn, "checkmate");
-        } else if (isStalemate(newBoard, nextTurn, newGameState)) {
-          setGameOver(true);
-          onGameEnd?.("draw", "stalemate");
-        }
-        
-        setCurrentTurn(nextTurn);
-        onTurnChange?.(nextTurn);
-        onBoardStateChange?.(newBoard, newGameState, nextTurn);
-        
-        onMove?.(from, to);
       } else {
-        if (clickedPiece && clickedPiece.color === currentTurn) {
-          setSelectedSquare({ row, col });
-          setValidMoves(getValidMoves(board, { row, col }, gameState));
-        } else {
-          setSelectedSquare(null);
-          setValidMoves([]);
+        newBoard[to.row][to.col] = newBoard[from.row][from.col];
+        newBoard[from.row][from.col] = null;
+      }
+      
+      if (piece.type === "king") {
+        newGameState.kingMoved[piece.color] = true;
+      }
+      if (piece.type === "rook") {
+        if (from.col === 0) {
+          newGameState.rookMoved[piece.color].queenside = true;
+        } else if (from.col === 7) {
+          newGameState.rookMoved[piece.color].kingside = true;
         }
       }
-    } else if (clickedPiece && clickedPiece.color === currentTurn) {
-      setSelectedSquare({ row, col });
-      setValidMoves(getValidMoves(board, { row, col }, gameState));
+      
+      setBoard(newBoard);
+      setGameState(newGameState);
+      setLastMove({ from, to });
+      setSelectedSquare(null);
+      setValidMoves([]);
+      setArrows([]);
+      
+      const nextTurn = currentTurn === "white" ? "black" : "white";
+      const inCheck = isKingInCheck(newBoard, nextTurn, newGameState);
+      setIsCheck(inCheck);
+      onCheckChange?.(inCheck);
+      
+      if (isCheckmate(newBoard, nextTurn, newGameState)) {
+        setGameOver(true);
+        onGameEnd?.(currentTurn, "checkmate");
+      } else if (isStalemate(newBoard, nextTurn, newGameState)) {
+        setGameOver(true);
+        onGameEnd?.("draw", "stalemate");
+      }
+      
+      setCurrentTurn(nextTurn);
+      onTurnChange?.(nextTurn);
+      onBoardStateChange?.(newBoard, newGameState, nextTurn);
+      
+      onMove?.(from, to);
     }
   };
 
@@ -324,9 +363,10 @@ export function ChessBoard({ onMove, onTurnChange, onGameEnd, onCheckChange, onB
                   <button
                     key={`${file}${rank}`}
                     data-testid={`square-${file}${rank}`}
-                    onClick={() => handleSquareClick(rowIndex, colIndex)}
-                    onContextMenu={(e) => handleSquareRightClick(e, rowIndex, colIndex)}
-                    onMouseUp={() => arrowStart && handleSquareRightRelease(rowIndex, colIndex)}
+                    onMouseDown={(e) => handleSquareMouseDown(e, rowIndex, colIndex)}
+                    onMouseMove={handleSquareMouseMove}
+                    onMouseUp={(e) => handleSquareMouseUp(e, rowIndex, colIndex)}
+                    onContextMenu={handleSquareContextMenu}
                     onTouchStart={(e) => handleTouchStart(e, rowIndex, colIndex)}
                     className={`
                       relative w-full aspect-square transition-all duration-200
@@ -366,12 +406,18 @@ export function ChessBoard({ onMove, onTurnChange, onGameEnd, onCheckChange, onB
                     )}
                     
                     {rowIndex === 7 && (
-                      <span className="absolute bottom-0.5 right-0.5 sm:bottom-1 sm:right-1 text-[10px] sm:text-xs font-medium opacity-40">
+                      <span 
+                        className="absolute bottom-0.5 right-0.5 sm:bottom-1 sm:right-1 text-[10px] sm:text-xs font-medium opacity-80"
+                        style={{ color: isLight ? '#333' : '#fff' }}
+                      >
                         {file}
                       </span>
                     )}
                     {colIndex === 0 && (
-                      <span className="absolute top-0.5 left-0.5 sm:top-1 sm:left-1 text-[10px] sm:text-xs font-medium opacity-40">
+                      <span 
+                        className="absolute top-0.5 left-0.5 sm:top-1 sm:left-1 text-[10px] sm:text-xs font-medium opacity-80"
+                        style={{ color: isLight ? '#333' : '#fff' }}
+                      >
                         {rank}
                       </span>
                     )}
