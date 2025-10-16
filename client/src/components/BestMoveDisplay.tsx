@@ -34,7 +34,7 @@ export function BestMoveDisplay({ fen, disabled, currentTurn, moveCount }: BestM
     lastFenRef.current = fen;
 
     try {
-      const response = await fetch(`https://stockfish.online/api/s/v2.php?fen=${encodeURIComponent(fen)}&depth=15`);
+      const response = await fetch(`https://stockfish.online/api/s/v2.php?fen=${encodeURIComponent(fen)}&depth=20`);
       const data: StockfishResponse = await response.json();
 
       console.log("Stockfish response:", data);
@@ -52,10 +52,10 @@ export function BestMoveDisplay({ fen, disabled, currentTurn, moveCount }: BestM
         }
 
         if (data.continuation) {
-          const moves = data.continuation.split(' ').slice(0, 3);
+          const moves = data.continuation.split(' ').slice(1, 6);
           setContinuation(moves);
         } else {
-          setContinuation([move]);
+          setContinuation([]);
         }
       } else {
         setError("No evaluation available");
