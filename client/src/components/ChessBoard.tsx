@@ -1,6 +1,14 @@
 import { useState } from "react";
 import { ChessPiece } from "./ChessPiece";
-import { isValidMove, getValidMoves } from "@/lib/chessLogic";
+import { 
+  isValidMove, 
+  getValidMoves, 
+  isKingInCheck, 
+  isCheckmate, 
+  isStalemate, 
+  isCastlingMove,
+  type GameState 
+} from "@/lib/chessLogic";
 
 export type PieceType = "king" | "queen" | "rook" | "bishop" | "knight" | "pawn";
 export type PieceColor = "white" | "black";
@@ -18,6 +26,8 @@ export interface Position {
 export interface ChessBoardProps {
   onMove?: (from: Position, to: Position) => void;
   onTurnChange?: (turn: PieceColor) => void;
+  onGameEnd?: (winner: PieceColor | "draw", reason: string) => void;
+  onCheckChange?: (inCheck: boolean) => void;
 }
 
 const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
@@ -52,14 +62,25 @@ const createInitialBoard = (): (Piece | null)[][] => [
   ],
 ];
 
-export function ChessBoard({ onMove, onTurnChange }: ChessBoardProps) {
+export function ChessBoard({ onMove, onTurnChange, onGameEnd, onCheckChange }: ChessBoardProps) {
   const [board, setBoard] = useState<(Piece | null)[][]>(createInitialBoard);
   const [selectedSquare, setSelectedSquare] = useState<Position | null>(null);
   const [lastMove, setLastMove] = useState<{ from: Position; to: Position } | null>(null);
   const [validMoves, setValidMoves] = useState<Position[]>([]);
   const [currentTurn, setCurrentTurn] = useState<PieceColor>("white");
+  const [gameState, setGameState] = useState<GameState>({
+    kingMoved: { white: false, black: false },
+    rookMoved: {
+      white: { kingside: false, queenside: false },
+      black: { kingside: false, queenside: false }
+    }
+  });
+  const [isCheck, setIsCheck] = useState(false);
+  const [gameOver, setGameOver] = useState(false);
 
   const handleSquareClick = (row: number, col: number) => {
+    if (gameOver) return;
+    
     const clickedPiece = board[row][col];
 
     if (selectedSquare) {
@@ -67,17 +88,58 @@ export function ChessBoard({ onMove, onTurnChange }: ChessBoardProps) {
       const to = { row, col };
       const piece = board[from.row][from.col];
 
-      if (piece && piece.color === currentTurn && isValidMove(board, from, to, piece)) {
+      const isMoveInValidMoves = validMoves.some(move => move.row === row && move.col === col);
+      if (piece && piece.color === currentTurn && isMoveInValidMoves) {
         const newBoard = board.map(r => [...r]);
-        newBoard[to.row][to.col] = newBoard[from.row][from.col];
-        newBoard[from.row][from.col] = null;
+        const newGameState = { ...gameState };
+        
+        if (isCastlingMove(from, to, piece)) {
+          newBoard[to.row][to.col] = newBoard[from.row][from.col];
+          newBoard[from.row][from.col] = null;
+          
+          const kingSide = to.col > from.col;
+          if (kingSide) {
+            newBoard[to.row][5] = newBoard[to.row][7];
+            newBoard[to.row][7] = null;
+          } else {
+            newBoard[to.row][3] = newBoard[to.row][0];
+            newBoard[to.row][0] = null;
+          }
+        } else {
+          newBoard[to.row][to.col] = newBoard[from.row][from.col];
+          newBoard[from.row][from.col] = null;
+        }
+        
+        if (piece.type === "king") {
+          newGameState.kingMoved[piece.color] = true;
+        }
+        if (piece.type === "rook") {
+          if (from.col === 0) {
+            newGameState.rookMoved[piece.color].queenside = true;
+          } else if (from.col === 7) {
+            newGameState.rookMoved[piece.color].kingside = true;
+          }
+        }
         
         setBoard(newBoard);
+        setGameState(newGameState);
         setLastMove({ from, to });
         setSelectedSquare(null);
         setValidMoves([]);
         
         const nextTurn = currentTurn === "white" ? "black" : "white";
+        const inCheck = isKingInCheck(newBoard, nextTurn, newGameState);
+        setIsCheck(inCheck);
+        onCheckChange?.(inCheck);
+        
+        if (isCheckmate(newBoard, nextTurn, newGameState)) {
+          setGameOver(true);
+          onGameEnd?.(currentTurn, "checkmate");
+        } else if (isStalemate(newBoard, nextTurn, newGameState)) {
+          setGameOver(true);
+          onGameEnd?.("draw", "stalemate");
+        }
+        
         setCurrentTurn(nextTurn);
         onTurnChange?.(nextTurn);
         
@@ -85,7 +147,7 @@ export function ChessBoard({ onMove, onTurnChange }: ChessBoardProps) {
       } else {
         if (clickedPiece && clickedPiece.color === currentTurn) {
           setSelectedSquare({ row, col });
-          setValidMoves(getValidMoves(board, { row, col }));
+          setValidMoves(getValidMoves(board, { row, col }, gameState));
         } else {
           setSelectedSquare(null);
           setValidMoves([]);
@@ -93,7 +155,7 @@ export function ChessBoard({ onMove, onTurnChange }: ChessBoardProps) {
       }
     } else if (clickedPiece && clickedPiece.color === currentTurn) {
       setSelectedSquare({ row, col });
-      setValidMoves(getValidMoves(board, { row, col }));
+      setValidMoves(getValidMoves(board, { row, col }, gameState));
     }
   };
 

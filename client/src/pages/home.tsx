@@ -7,6 +7,8 @@ import { Position } from "@/components/ChessBoard";
 export default function Home() {
   const [moveCount, setMoveCount] = useState(0);
   const [currentTurn, setCurrentTurn] = useState<PieceColor>("white");
+  const [gameResult, setGameResult] = useState<{ winner: PieceColor | "draw"; reason: string } | null>(null);
+  const [isCheck, setIsCheck] = useState(false);
 
   const handleMove = (from: Position, to: Position) => {
     setMoveCount(prev => prev + 1);
@@ -17,9 +19,19 @@ export default function Home() {
     setCurrentTurn(turn);
   };
 
+  const handleGameEnd = (winner: PieceColor | "draw", reason: string) => {
+    setGameResult({ winner, reason });
+  };
+
+  const handleCheckChange = (inCheck: boolean) => {
+    setIsCheck(inCheck);
+  };
+
   const handleReset = () => {
     setMoveCount(0);
     setCurrentTurn("white");
+    setGameResult(null);
+    setIsCheck(false);
     window.location.reload();
   };
 
@@ -49,17 +61,39 @@ export default function Home() {
       <main className="flex-1 flex items-center justify-center">
         <div className="w-full max-w-4xl">
           <div className="text-center mb-4">
-            <p className="text-lg sm:text-xl font-medium text-foreground" data-testid="text-current-turn">
-              {currentTurn === "white" ? "White" : "Black"}'s Turn
-            </p>
-            {moveCount > 0 && (
-              <p className="text-sm text-muted-foreground mt-1" data-testid="text-move-count">
-                Move {moveCount}
-              </p>
+            {gameResult ? (
+              <div data-testid="text-game-result">
+                <p className="text-xl sm:text-2xl font-bold text-foreground mb-2">
+                  {gameResult.winner === "draw" 
+                    ? "Draw!" 
+                    : `${gameResult.winner === "white" ? "White" : "Black"} Wins!`
+                  }
+                </p>
+                <p className="text-sm text-muted-foreground capitalize">
+                  {gameResult.reason}
+                </p>
+              </div>
+            ) : (
+              <>
+                <p className="text-lg sm:text-xl font-medium text-foreground" data-testid="text-current-turn">
+                  {currentTurn === "white" ? "White" : "Black"}'s Turn
+                  {isCheck && <span className="text-red-600 dark:text-red-400 ml-2" data-testid="text-check">- Check!</span>}
+                </p>
+                {moveCount > 0 && (
+                  <p className="text-sm text-muted-foreground mt-1" data-testid="text-move-count">
+                    Move {moveCount}
+                  </p>
+                )}
+              </>
             )}
           </div>
           
-          <ChessBoard onMove={handleMove} onTurnChange={handleTurnChange} />
+          <ChessBoard 
+            onMove={handleMove} 
+            onTurnChange={handleTurnChange} 
+            onGameEnd={handleGameEnd}
+            onCheckChange={handleCheckChange}
+          />
         </div>
       </main>
     </div>

@@ -4,6 +4,19 @@
 
 A beautiful wooden chess board web application featuring classic aesthetics with modern web polish. The application provides an interactive chess board with piece movement validation, elegant wooden theming, and a responsive design that works across devices. Built with React, TypeScript, and Express, it emphasizes timeless visual design inspired by premium chess platforms like Chess.com and Lichess.org.
 
+## Recent Changes
+
+### October 16, 2025 - Complete Chess Rules Implementation
+- ✅ Implemented check detection with visual indicator showing "- Check!" in red
+- ✅ Implemented checkmate detection with proper game end handling
+- ✅ Implemented stalemate detection
+- ✅ Implemented castling (kingside and queenside) with all rule restrictions
+- ✅ Added game state tracking for moved pieces (king and rooks)
+- ✅ Fixed move validation to prevent moves that leave king in check
+- ✅ Fixed pawn attack detection for empty squares (critical for castling validation)
+- ✅ Added UI feedback for game results (winner display and reason)
+- ✅ All chess rules fully enforced and tested
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
@@ -37,9 +50,21 @@ Preferred communication style: Simple, everyday language.
 
 **Chess Game Logic**
 - Custom chess move validation in `chessLogic.ts`
-- Piece movement rules implemented for all piece types (pawn, rook, knight, bishop, queen, king)
+- Complete piece movement rules for all piece types (pawn, rook, knight, bishop, queen, king)
 - Board state management with position tracking
 - Move highlighting and valid move indicators
+- **Check detection** - identifies when a king is under attack
+- **Checkmate detection** - detects when a player has no legal moves while in check
+- **Stalemate detection** - detects when a player has no legal moves but is not in check
+- **Castling** - kingside and queenside castling with full rule enforcement:
+  - King and rook must not have moved
+  - Path between king and rook must be clear
+  - King cannot be in check, pass through check, or castle into check
+  - Proper detection of pawn attacks on empty squares
+- **Self-check prevention** - players cannot make moves that leave their own king in check
+- **Game state tracking** - tracks which pieces have moved for castling validation
+- **Turn management** - enforces alternating white/black turns
+- **Game end handling** - displays winner and reason (checkmate/stalemate)
 
 ### Backend Architecture
 
