@@ -13,8 +13,8 @@ interface BestMoveDisplayProps {
 interface StockfishResponse {
   success: boolean;
   bestmove?: string;
-  evaluation?: number;
-  mate?: number;
+  eval?: number | null;
+  mate?: number | null;
   continuation?: string;
 }
 
@@ -37,13 +37,17 @@ export function BestMoveDisplay({ fen, disabled, currentTurn, moveCount }: BestM
       const response = await fetch(`https://stockfish.online/api/s/v2.php?fen=${encodeURIComponent(fen)}&depth=15`);
       const data: StockfishResponse = await response.json();
 
+      console.log("Stockfish response:", data);
+
       if (data.success && data.bestmove) {
         setBestMove(data.bestmove);
         
-        if (data.mate !== undefined) {
+        if (data.mate !== null && data.mate !== undefined) {
           setEvaluation({ score: 0, mate: data.mate });
-        } else if (data.evaluation !== undefined) {
-          setEvaluation({ score: data.evaluation / 100 });
+        } else if (data.eval !== null && data.eval !== undefined) {
+          setEvaluation({ score: data.eval / 100 });
+        } else {
+          setEvaluation({ score: 0 });
         }
 
         if (data.continuation) {
