@@ -100,7 +100,18 @@ export default function Home() {
         </div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center p-4">
+      <div className="lg:hidden flex-1 flex items-center justify-center p-8">
+        <div className="text-center max-w-md">
+          <h2 className="text-2xl font-serif font-semibold text-foreground mb-4">
+            Desktop Only
+          </h2>
+          <p className="text-muted-foreground">
+            Please open this application on a desktop computer for the best experience and correct functionality.
+          </p>
+        </div>
+      </div>
+
+      <main className="hidden lg:flex flex-1 items-center justify-center p-4">
         <div className="w-full max-w-7xl">
           <div className="flex flex-col lg:flex-row gap-2 items-start">
             <div className="flex flex-col items-center flex-1">
