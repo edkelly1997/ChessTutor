@@ -102,62 +102,64 @@ export default function Home() {
 
       <main className="flex-1 flex items-center justify-center p-4">
         <div className="w-full max-w-7xl">
-          <div className="flex flex-col lg:flex-row gap-4 items-start">
+          <div className="flex flex-col lg:flex-row gap-2 items-start">
             <div className="flex flex-col items-center flex-1">
-              {gameResult ? (
-                <div className="text-center mb-4" data-testid="text-game-result">
-                  <p className="text-xl sm:text-2xl font-bold text-foreground mb-2">
-                    {gameResult.winner === "draw" 
-                      ? "Draw!" 
-                      : `${gameResult.winner === "white" ? "White" : "Black"} Wins!`
-                    }
-                  </p>
-                  <p className="text-sm text-muted-foreground capitalize">
-                    {gameResult.reason}
-                  </p>
+              <div className="w-full flex flex-col items-center">
+                {gameResult ? (
+                  <div className="text-center mb-4" data-testid="text-game-result">
+                    <p className="text-xl sm:text-2xl font-bold text-foreground mb-2">
+                      {gameResult.winner === "draw" 
+                        ? "Draw!" 
+                        : `${gameResult.winner === "white" ? "White" : "Black"} Wins!`
+                      }
+                    </p>
+                    <p className="text-sm text-muted-foreground capitalize">
+                      {gameResult.reason}
+                    </p>
+                  </div>
+                ) : isCheck && (
+                  <div className="text-center mb-4">
+                    <p className="text-lg font-medium text-red-600 dark:text-red-400" data-testid="text-check">
+                      Check!
+                    </p>
+                  </div>
+                )}
+                
+                <div className="flex items-center gap-2 mb-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowBestMoveArrow(!showBestMoveArrow)}
+                    disabled={!bestMoveString || !!gameResult}
+                    data-testid="button-toggle-best-move"
+                  >
+                    {showBestMoveArrow ? <Eye className="w-4 h-4 mr-2" /> : <EyeOff className="w-4 h-4 mr-2" />}
+                    Best Move Arrow
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowAnalysisPanel(!showAnalysisPanel)}
+                    data-testid="button-toggle-analysis"
+                  >
+                    {showAnalysisPanel ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+                  </Button>
                 </div>
-              ) : isCheck && (
-                <div className="text-center mb-4">
-                  <p className="text-lg font-medium text-red-600 dark:text-red-400" data-testid="text-check">
-                    Check!
-                  </p>
-                </div>
-              )}
-              
-              <div className="flex items-center gap-2 mb-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowBestMoveArrow(!showBestMoveArrow)}
-                  disabled={!bestMoveString || !!gameResult}
-                  data-testid="button-toggle-best-move"
-                >
-                  {showBestMoveArrow ? <Eye className="w-4 h-4 mr-2" /> : <EyeOff className="w-4 h-4 mr-2" />}
-                  Best Move Arrow
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowAnalysisPanel(!showAnalysisPanel)}
-                  data-testid="button-toggle-analysis"
-                >
-                  {showAnalysisPanel ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-                </Button>
+                
+                <ChessBoard 
+                  onMove={handleMove} 
+                  onTurnChange={handleTurnChange} 
+                  onGameEnd={handleGameEnd}
+                  onCheckChange={handleCheckChange}
+                  onBoardStateChange={handleBoardStateChange}
+                  bestMoveArrow={bestMoveArrow}
+                  showBestMoveArrow={showBestMoveArrow}
+                />
               </div>
-              
-              <ChessBoard 
-                onMove={handleMove} 
-                onTurnChange={handleTurnChange} 
-                onGameEnd={handleGameEnd}
-                onCheckChange={handleCheckChange}
-                onBoardStateChange={handleBoardStateChange}
-                bestMoveArrow={bestMoveArrow}
-                showBestMoveArrow={showBestMoveArrow}
-              />
             </div>
 
             {showAnalysisPanel && (
-              <div className="lg:w-80 w-full lg:sticky lg:top-4">
+              <div className="lg:w-80 w-full">
                 <BestMoveDisplay 
                   fen={currentFEN} 
                   disabled={!!gameResult}
