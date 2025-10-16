@@ -5,6 +5,8 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { Position } from "@/components/ChessBoard";
 import { BestMoveDisplay } from "@/components/BestMoveDisplay";
 import { generateFEN } from "@/lib/chessLogic";
+import { Button } from "@/components/ui/button";
+import { Eye, EyeOff, Lightbulb, ChevronLeft, ChevronRight } from "lucide-react";
 
 export default function Home() {
   const [moveCount, setMoveCount] = useState(0);
@@ -12,6 +14,9 @@ export default function Home() {
   const [gameResult, setGameResult] = useState<{ winner: PieceColor | "draw"; reason: string } | null>(null);
   const [isCheck, setIsCheck] = useState(false);
   const [currentFEN, setCurrentFEN] = useState("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+  const [bestMoveString, setBestMoveString] = useState<string | null>(null);
+  const [showBestMoveArrow, setShowBestMoveArrow] = useState(false);
+  const [showAnalysisPanel, setShowAnalysisPanel] = useState(true);
 
   const handleMove = (from: Position, to: Position) => {
     setMoveCount(prev => prev + 1);
@@ -48,6 +53,34 @@ export default function Home() {
     console.log("Settings clicked");
   };
 
+  const parseBestMove = (moveString: string): { from: Position; to: Position } | null => {
+    if (!moveString || moveString.length < 4) return null;
+    
+    const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
+    const ranks = ["8", "7", "6", "5", "4", "3", "2", "1"];
+    
+    const fromFile = moveString[0];
+    const fromRank = moveString[1];
+    const toFile = moveString[2];
+    const toRank = moveString[3];
+    
+    const fromCol = files.indexOf(fromFile);
+    const fromRow = ranks.indexOf(fromRank);
+    const toCol = files.indexOf(toFile);
+    const toRow = ranks.indexOf(toRank);
+    
+    if (fromCol === -1 || fromRow === -1 || toCol === -1 || toRow === -1) {
+      return null;
+    }
+    
+    return {
+      from: { row: fromRow, col: fromCol },
+      to: { row: toRow, col: toCol }
+    };
+  };
+
+  const bestMoveArrow = bestMoveString ? parseBestMove(bestMoveString) : null;
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <header className="border-b border-border p-4">
@@ -69,8 +102,8 @@ export default function Home() {
 
       <main className="flex-1 flex items-center justify-center p-4">
         <div className="w-full max-w-7xl">
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6 items-start">
-            <div className="flex flex-col items-center">
+          <div className="flex flex-col lg:flex-row gap-4 items-start">
+            <div className="flex flex-col items-center flex-1">
               {gameResult ? (
                 <div className="text-center mb-4" data-testid="text-game-result">
                   <p className="text-xl sm:text-2xl font-bold text-foreground mb-2">
@@ -91,23 +124,49 @@ export default function Home() {
                 </div>
               )}
               
+              <div className="flex items-center gap-2 mb-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowBestMoveArrow(!showBestMoveArrow)}
+                  disabled={!bestMoveString || !!gameResult}
+                  data-testid="button-toggle-best-move"
+                >
+                  {showBestMoveArrow ? <Eye className="w-4 h-4 mr-2" /> : <EyeOff className="w-4 h-4 mr-2" />}
+                  Best Move Arrow
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowAnalysisPanel(!showAnalysisPanel)}
+                  data-testid="button-toggle-analysis"
+                >
+                  {showAnalysisPanel ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+                </Button>
+              </div>
+              
               <ChessBoard 
                 onMove={handleMove} 
                 onTurnChange={handleTurnChange} 
                 onGameEnd={handleGameEnd}
                 onCheckChange={handleCheckChange}
                 onBoardStateChange={handleBoardStateChange}
+                bestMoveArrow={bestMoveArrow}
+                showBestMoveArrow={showBestMoveArrow}
               />
             </div>
 
-            <div className="lg:sticky lg:top-4">
-              <BestMoveDisplay 
-                fen={currentFEN} 
-                disabled={!!gameResult}
-                currentTurn={currentTurn}
-                moveCount={moveCount}
-              />
-            </div>
+            {showAnalysisPanel && (
+              <div className="lg:w-80 w-full lg:sticky lg:top-4">
+                <BestMoveDisplay 
+                  fen={currentFEN} 
+                  disabled={!!gameResult}
+                  currentTurn={currentTurn}
+                  moveCount={moveCount}
+                  onBestMoveChange={setBestMoveString}
+                />
+              </div>
+            )}
           </div>
         </div>
       </main>

@@ -8,6 +8,7 @@ interface BestMoveDisplayProps {
   disabled?: boolean;
   currentTurn: "white" | "black";
   moveCount: number;
+  onBestMoveChange?: (bestMove: string | null) => void;
 }
 
 interface StockfishResponse {
@@ -18,7 +19,7 @@ interface StockfishResponse {
   continuation?: string;
 }
 
-export function BestMoveDisplay({ fen, disabled, currentTurn, moveCount }: BestMoveDisplayProps) {
+export function BestMoveDisplay({ fen, disabled, currentTurn, moveCount, onBestMoveChange }: BestMoveDisplayProps) {
   const [evaluation, setEvaluation] = useState<{ score: number; mate?: number } | null>(null);
   const [prevEvaluation, setPrevEvaluation] = useState<{ score: number; mate?: number } | null>(null);
   const [bestMove, setBestMove] = useState<string | null>(null);
@@ -43,6 +44,7 @@ export function BestMoveDisplay({ fen, disabled, currentTurn, moveCount }: BestM
       if (data.success && data.bestmove) {
         const move = data.bestmove.replace('bestmove ', '').split(' ')[0];
         setBestMove(move);
+        onBestMoveChange?.(move);
         
         const newEval = data.mate !== null && data.mate !== undefined
           ? { score: 0, mate: data.mate }
@@ -61,9 +63,12 @@ export function BestMoveDisplay({ fen, disabled, currentTurn, moveCount }: BestM
         }
       } else {
         setError("No evaluation available");
+        onBestMoveChange?.(null);
       }
     } catch (err) {
       setError("API error");
+      setBestMove(null);
+      onBestMoveChange?.(null);
       console.error("Stockfish API error:", err);
     } finally {
       setLoading(false);

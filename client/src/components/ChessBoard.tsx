@@ -31,6 +31,8 @@ export interface ChessBoardProps {
   onGameEnd?: (winner: PieceColor | "draw", reason: string) => void;
   onCheckChange?: (inCheck: boolean) => void;
   onBoardStateChange?: (board: (Piece | null)[][], gameState: GameState, turn: PieceColor) => void;
+  bestMoveArrow?: { from: Position; to: Position } | null;
+  showBestMoveArrow?: boolean;
 }
 
 const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
@@ -70,7 +72,7 @@ interface Arrow {
   to: Position;
 }
 
-export function ChessBoard({ onMove, onTurnChange, onGameEnd, onCheckChange, onBoardStateChange }: ChessBoardProps) {
+export function ChessBoard({ onMove, onTurnChange, onGameEnd, onCheckChange, onBoardStateChange, bestMoveArrow, showBestMoveArrow }: ChessBoardProps) {
   const [board, setBoard] = useState<(Piece | null)[][]>(createInitialBoard);
   const [selectedSquare, setSelectedSquare] = useState<Position | null>(null);
   const [lastMove, setLastMove] = useState<{ from: Position; to: Position } | null>(null);
@@ -300,7 +302,7 @@ export function ChessBoard({ onMove, onTurnChange, onGameEnd, onCheckChange, onB
     };
   };
 
-  const renderArrow = (arrow: Arrow) => {
+  const renderArrow = (arrow: Arrow, color: string = "rgba(255, 170, 0, 0.8)", key?: string) => {
     const from = getSquareCenter(arrow.from.row, arrow.from.col);
     const to = getSquareCenter(arrow.to.row, arrow.to.col);
     
@@ -315,13 +317,13 @@ export function ChessBoard({ onMove, onTurnChange, onGameEnd, onCheckChange, onB
     const endY = to.y - Math.sin(angle) * arrowHeadLength;
     
     return (
-      <g key={`${arrow.from.row}-${arrow.from.col}-${arrow.to.row}-${arrow.to.col}`}>
+      <g key={key || `${arrow.from.row}-${arrow.from.col}-${arrow.to.row}-${arrow.to.col}`}>
         <line
           x1={from.x}
           y1={from.y}
           x2={endX}
           y2={endY}
-          stroke="rgba(255, 170, 0, 0.8)"
+          stroke={color}
           strokeWidth="0.6"
           strokeLinecap="round"
         />
@@ -331,7 +333,7 @@ export function ChessBoard({ onMove, onTurnChange, onGameEnd, onCheckChange, onB
             ${to.x - arrowHeadLength * Math.cos(angle) - arrowHeadWidth * Math.sin(angle)},${to.y - arrowHeadLength * Math.sin(angle) + arrowHeadWidth * Math.cos(angle)}
             ${to.x - arrowHeadLength * Math.cos(angle) + arrowHeadWidth * Math.sin(angle)},${to.y - arrowHeadLength * Math.sin(angle) - arrowHeadWidth * Math.cos(angle)}
           `}
-          fill="rgba(255, 170, 0, 0.8)"
+          fill={color}
         />
       </g>
     );
@@ -432,6 +434,7 @@ export function ChessBoard({ onMove, onTurnChange, onGameEnd, onCheckChange, onB
               preserveAspectRatio="none"
             >
               {arrows.map(arrow => renderArrow(arrow))}
+              {showBestMoveArrow && bestMoveArrow && renderArrow(bestMoveArrow, "rgba(76, 175, 80, 0.9)", "best-move-arrow")}
             </svg>
           </div>
         </div>
