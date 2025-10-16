@@ -134,15 +134,7 @@ export default function Home() {
                     data-testid="button-toggle-best-move"
                   >
                     {showBestMoveArrow ? <Eye className="w-4 h-4 mr-2" /> : <EyeOff className="w-4 h-4 mr-2" />}
-                    Best Move Arrow
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setShowAnalysisPanel(!showAnalysisPanel)}
-                    data-testid="button-toggle-analysis"
-                  >
-                    {showAnalysisPanel ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+                    Best Move
                   </Button>
                 </div>
                 
@@ -158,17 +150,17 @@ export default function Home() {
               </div>
             </div>
 
-            {showAnalysisPanel && (
-              <div className="lg:w-80 w-full">
-                <BestMoveDisplay 
-                  fen={currentFEN} 
-                  disabled={!!gameResult}
-                  currentTurn={currentTurn}
-                  moveCount={moveCount}
-                  onBestMoveChange={setBestMoveString}
-                />
-              </div>
-            )}
+            <div className="lg:w-80 w-full">
+              <BestMoveDisplay 
+                fen={currentFEN} 
+                disabled={!!gameResult}
+                currentTurn={currentTurn}
+                moveCount={moveCount}
+                onBestMoveChange={setBestMoveString}
+                showPanel={showAnalysisPanel}
+                onTogglePanel={() => setShowAnalysisPanel(!showAnalysisPanel)}
+              />
+            </div>
           </div>
         </div>
       </main>

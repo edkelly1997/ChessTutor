@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Lightbulb, Loader2, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { Lightbulb, Loader2, TrendingUp, TrendingDown, Minus, ChevronLeft, ChevronRight } from "lucide-react";
 
 interface BestMoveDisplayProps {
   fen: string;
@@ -9,6 +9,8 @@ interface BestMoveDisplayProps {
   currentTurn: "white" | "black";
   moveCount: number;
   onBestMoveChange?: (bestMove: string | null) => void;
+  showPanel: boolean;
+  onTogglePanel: () => void;
 }
 
 interface StockfishResponse {
@@ -19,7 +21,7 @@ interface StockfishResponse {
   continuation?: string;
 }
 
-export function BestMoveDisplay({ fen, disabled, currentTurn, moveCount, onBestMoveChange }: BestMoveDisplayProps) {
+export function BestMoveDisplay({ fen, disabled, currentTurn, moveCount, onBestMoveChange, showPanel, onTogglePanel }: BestMoveDisplayProps) {
   const [evaluation, setEvaluation] = useState<{ score: number; mate?: number } | null>(null);
   const [prevEvaluation, setPrevEvaluation] = useState<{ score: number; mate?: number } | null>(null);
   const [bestMove, setBestMove] = useState<string | null>(null);
@@ -114,75 +116,89 @@ export function BestMoveDisplay({ fen, disabled, currentTurn, moveCount, onBestM
   const trend = getEvaluationTrend();
 
   return (
-    <Card>
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base flex items-center justify-between">
-          <span>Analysis</span>
-          <Button
-            onClick={fetchEvaluation}
-            disabled={disabled || loading}
-            variant="ghost"
-            size="sm"
-            data-testid="button-refresh-eval"
-          >
-            {loading ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Lightbulb className="w-4 h-4" />
-            )}
-          </Button>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <div>
-          <p className="text-sm text-muted-foreground mb-1">Position</p>
-          <p className="text-lg font-semibold" data-testid="text-turn-indicator">
-            {currentTurn === "white" ? "White" : "Black"} to move
-          </p>
-          <p className="text-sm text-muted-foreground">Move {moveCount + 1}</p>
-        </div>
-
-        <div>
-          <p className="text-sm text-muted-foreground mb-1">Evaluation</p>
-          {loading ? (
-            <p className="text-sm text-muted-foreground" data-testid="text-eval-status">Evaluating...</p>
-          ) : error ? (
-            <p className="text-sm text-red-600 dark:text-red-400" data-testid="text-eval-error">{error}</p>
-          ) : (
-            <div className="flex items-center gap-2">
-              <p className="text-2xl font-bold" data-testid="text-evaluation">
-                {formatEvaluation()}
+    <div className="relative">
+      <Button
+        onClick={onTogglePanel}
+        variant="outline"
+        size="sm"
+        className="absolute -left-2 top-4 z-10 rounded-l-md rounded-r-none border-r-0"
+        data-testid="button-toggle-analysis"
+      >
+        {showPanel ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+      </Button>
+      
+      {showPanel && (
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base flex items-center justify-between">
+              <span>Analysis</span>
+              <Button
+                onClick={fetchEvaluation}
+                disabled={disabled || loading}
+                variant="ghost"
+                size="sm"
+                data-testid="button-refresh-eval"
+              >
+                {loading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Lightbulb className="w-4 h-4" />
+                )}
+              </Button>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div>
+              <p className="text-sm text-muted-foreground mb-1">Position</p>
+              <p className="text-lg font-semibold" data-testid="text-turn-indicator">
+                {currentTurn === "white" ? "White" : "Black"} to move
               </p>
-              {trend && (
-                <div className={`flex items-center gap-1 text-sm ${trend.color}`} data-testid="text-eval-trend">
-                  <trend.icon className="w-4 h-4" />
-                  <span>{trend.text}</span>
+              <p className="text-sm text-muted-foreground">Move {moveCount + 1}</p>
+            </div>
+
+            <div>
+              <p className="text-sm text-muted-foreground mb-1">Evaluation</p>
+              {loading ? (
+                <p className="text-sm text-muted-foreground" data-testid="text-eval-status">Evaluating...</p>
+              ) : error ? (
+                <p className="text-sm text-red-600 dark:text-red-400" data-testid="text-eval-error">{error}</p>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <p className="text-2xl font-bold" data-testid="text-evaluation">
+                    {formatEvaluation()}
+                  </p>
+                  {trend && (
+                    <div className={`flex items-center gap-1 text-sm ${trend.color}`} data-testid="text-eval-trend">
+                      <trend.icon className="w-4 h-4" />
+                      <span>{trend.text}</span>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
-          )}
-        </div>
 
-        {bestMove && !loading && (
-          <>
-            <div>
-              <p className="text-sm text-muted-foreground mb-1">Best Move</p>
-              <p className="font-mono font-semibold" data-testid="text-best-move">
-                {bestMove}
-              </p>
-            </div>
+            {bestMove && !loading && (
+              <>
+                <div>
+                  <p className="text-sm text-muted-foreground mb-1">Best Move</p>
+                  <p className="font-mono font-semibold" data-testid="text-best-move">
+                    {bestMove}
+                  </p>
+                </div>
 
-            {continuation.length > 0 && (
-              <div>
-                <p className="text-sm text-muted-foreground mb-1">Continuation</p>
-                <p className="font-mono text-sm" data-testid="text-continuation">
-                  {continuation.join(' ')}
-                </p>
-              </div>
+                {continuation.length > 0 && (
+                  <div>
+                    <p className="text-sm text-muted-foreground mb-1">Continuation</p>
+                    <p className="font-mono text-sm" data-testid="text-continuation">
+                      {continuation.join(' ')}
+                    </p>
+                  </div>
+                )}
+              </>
             )}
-          </>
-        )}
-      </CardContent>
-    </Card>
+          </CardContent>
+        </Card>
+      )}
+    </div>
   );
 }
