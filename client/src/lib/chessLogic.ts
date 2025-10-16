@@ -1,4 +1,4 @@
-import { Piece, Position } from "@/components/ChessBoard";
+import { Piece, Position, PieceType } from "@/components/ChessBoard";
 
 export interface GameState {
   kingMoved: { white: boolean; black: boolean };
@@ -331,4 +331,66 @@ export function isCastlingMove(from: Position, to: Position, piece: Piece): bool
   if (piece.type !== "king") return false;
   const colDiff = Math.abs(to.col - from.col);
   return colDiff === 2;
+}
+
+export function generateFEN(
+  board: (Piece | null)[][],
+  currentTurn: "white" | "black",
+  gameState: GameState,
+  halfmoveClock: number = 0,
+  fullmoveNumber: number = 1
+): string {
+  const pieceToFEN: Record<PieceType, Record<"white" | "black", string>> = {
+    king: { white: "K", black: "k" },
+    queen: { white: "Q", black: "q" },
+    rook: { white: "R", black: "r" },
+    bishop: { white: "B", black: "b" },
+    knight: { white: "N", black: "n" },
+    pawn: { white: "P", black: "p" },
+  };
+
+  let fen = "";
+  
+  for (let row = 0; row < 8; row++) {
+    let emptyCount = 0;
+    for (let col = 0; col < 8; col++) {
+      const piece = board[row][col];
+      if (piece) {
+        if (emptyCount > 0) {
+          fen += emptyCount;
+          emptyCount = 0;
+        }
+        fen += pieceToFEN[piece.type][piece.color];
+      } else {
+        emptyCount++;
+      }
+    }
+    if (emptyCount > 0) {
+      fen += emptyCount;
+    }
+    if (row < 7) {
+      fen += "/";
+    }
+  }
+  
+  fen += " " + (currentTurn === "white" ? "w" : "b");
+  
+  let castling = "";
+  if (!gameState.kingMoved.white) {
+    if (!gameState.rookMoved.white.kingside) castling += "K";
+    if (!gameState.rookMoved.white.queenside) castling += "Q";
+  }
+  if (!gameState.kingMoved.black) {
+    if (!gameState.rookMoved.black.kingside) castling += "k";
+    if (!gameState.rookMoved.black.queenside) castling += "q";
+  }
+  fen += " " + (castling || "-");
+  
+  fen += " -";
+  
+  fen += " " + halfmoveClock;
+  
+  fen += " " + fullmoveNumber;
+  
+  return fen;
 }

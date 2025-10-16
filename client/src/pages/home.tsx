@@ -1,14 +1,17 @@
 import { useState } from "react";
-import { ChessBoard, PieceColor } from "@/components/ChessBoard";
+import { ChessBoard, PieceColor, Piece, type GameState } from "@/components/ChessBoard";
 import { GameControls } from "@/components/GameControls";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Position } from "@/components/ChessBoard";
+import { BestMoveDisplay } from "@/components/BestMoveDisplay";
+import { generateFEN } from "@/lib/chessLogic";
 
 export default function Home() {
   const [moveCount, setMoveCount] = useState(0);
   const [currentTurn, setCurrentTurn] = useState<PieceColor>("white");
   const [gameResult, setGameResult] = useState<{ winner: PieceColor | "draw"; reason: string } | null>(null);
   const [isCheck, setIsCheck] = useState(false);
+  const [currentFEN, setCurrentFEN] = useState("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
 
   const handleMove = (from: Position, to: Position) => {
     setMoveCount(prev => prev + 1);
@@ -27,11 +30,17 @@ export default function Home() {
     setIsCheck(inCheck);
   };
 
+  const handleBoardStateChange = (board: (Piece | null)[][], gameState: GameState, turn: PieceColor) => {
+    const fen = generateFEN(board, turn, gameState, 0, Math.floor(moveCount / 2) + 1);
+    setCurrentFEN(fen);
+  };
+
   const handleReset = () => {
     setMoveCount(0);
     setCurrentTurn("white");
     setGameResult(null);
     setIsCheck(false);
+    setCurrentFEN("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
     window.location.reload();
   };
 
@@ -85,12 +94,17 @@ export default function Home() {
               </>
             )}
           </div>
+
+          <div className="flex justify-center mb-4">
+            <BestMoveDisplay fen={currentFEN} disabled={!!gameResult} />
+          </div>
           
           <ChessBoard 
             onMove={handleMove} 
             onTurnChange={handleTurnChange} 
             onGameEnd={handleGameEnd}
             onCheckChange={handleCheckChange}
+            onBoardStateChange={handleBoardStateChange}
           />
         </div>
       </main>

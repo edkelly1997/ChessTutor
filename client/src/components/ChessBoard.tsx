@@ -10,6 +10,8 @@ import {
   type GameState 
 } from "@/lib/chessLogic";
 
+export type { GameState } from "@/lib/chessLogic";
+
 export type PieceType = "king" | "queen" | "rook" | "bishop" | "knight" | "pawn";
 export type PieceColor = "white" | "black";
 
@@ -28,6 +30,7 @@ export interface ChessBoardProps {
   onTurnChange?: (turn: PieceColor) => void;
   onGameEnd?: (winner: PieceColor | "draw", reason: string) => void;
   onCheckChange?: (inCheck: boolean) => void;
+  onBoardStateChange?: (board: (Piece | null)[][], gameState: GameState, turn: PieceColor) => void;
 }
 
 const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
@@ -62,7 +65,7 @@ const createInitialBoard = (): (Piece | null)[][] => [
   ],
 ];
 
-export function ChessBoard({ onMove, onTurnChange, onGameEnd, onCheckChange }: ChessBoardProps) {
+export function ChessBoard({ onMove, onTurnChange, onGameEnd, onCheckChange, onBoardStateChange }: ChessBoardProps) {
   const [board, setBoard] = useState<(Piece | null)[][]>(createInitialBoard);
   const [selectedSquare, setSelectedSquare] = useState<Position | null>(null);
   const [lastMove, setLastMove] = useState<{ from: Position; to: Position } | null>(null);
@@ -142,6 +145,7 @@ export function ChessBoard({ onMove, onTurnChange, onGameEnd, onCheckChange }: C
         
         setCurrentTurn(nextTurn);
         onTurnChange?.(nextTurn);
+        onBoardStateChange?.(newBoard, newGameState, nextTurn);
         
         onMove?.(from, to);
       } else {
