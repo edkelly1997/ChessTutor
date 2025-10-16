@@ -6,7 +6,7 @@ A beautiful wooden chess board web application featuring classic aesthetics with
 
 ## Recent Changes
 
-### October 16, 2025 - Complete Chess Rules Implementation
+### October 16, 2025 - Complete Chess Rules Implementation & Analysis Features
 - ✅ Implemented check detection with visual indicator showing "- Check!" in red
 - ✅ Implemented checkmate detection with proper game end handling
 - ✅ Implemented stalemate detection
@@ -21,18 +21,32 @@ A beautiful wooden chess board web application featuring classic aesthetics with
   - Real-time position evaluation with advantage score (+/- format)
   - Mate detection (shows "M+5" for mate in 5 moves, etc.)
   - Best move suggestion in algebraic notation
-  - Continuation line showing next 2-3 moves
+  - Continuation line showing next 5 moves (skips first move to avoid duplication)
   - Automatic evaluation updates after each move (with caching)
   - Non-blocking API calls with loading states
+  - **Evaluation trend indicator** - Shows whether position is improving/worsening
+    - Green up arrow for improvements (White's advantage increasing)
+    - Red down arrow for deteriorations (White's advantage decreasing)
+    - Horizontal line for stable positions (< 0.1 pawn change)
+    - Properly handles mate score improvements (e.g., M+5 → M+3)
 - ✅ **Improved UI Layout** - Side-by-side board and analysis panel
   - Chess board positioned on the left with centered alignment
   - Right-side analysis panel (sticky on desktop) showing:
     - Current turn and move number
-    - Position evaluation score
+    - Position evaluation score with trend indicator
     - Best move and continuation
     - API status (Evaluating/Ready/Error)
   - Responsive grid layout (stacks vertically on mobile, side-by-side on desktop)
   - Check indicator moved to above the board
+- ✅ **Arrow Drawing Feature** - Visual move planning tool
+  - **Desktop**: Right-click and drag from one square to another to draw an arrow
+  - **Mobile**: Touch and drag from one square to another to draw an arrow
+  - Multiple arrows can be drawn simultaneously for complex analysis
+  - Draw the same arrow again to remove it (toggle behavior)
+  - All arrows automatically clear when a move is made
+  - Click anywhere to manually clear all arrows
+  - Orange semi-transparent arrows with proper arrowheads
+  - SVG-based rendering for crisp display at any zoom level
 
 ## User Preferences
 
