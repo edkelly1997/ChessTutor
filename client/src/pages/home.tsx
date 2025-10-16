@@ -67,45 +67,48 @@ export default function Home() {
         </div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center">
-        <div className="w-full max-w-4xl">
-          <div className="text-center mb-4">
-            {gameResult ? (
-              <div data-testid="text-game-result">
-                <p className="text-xl sm:text-2xl font-bold text-foreground mb-2">
-                  {gameResult.winner === "draw" 
-                    ? "Draw!" 
-                    : `${gameResult.winner === "white" ? "White" : "Black"} Wins!`
-                  }
-                </p>
-                <p className="text-sm text-muted-foreground capitalize">
-                  {gameResult.reason}
-                </p>
-              </div>
-            ) : (
-              <>
-                <p className="text-lg sm:text-xl font-medium text-foreground" data-testid="text-current-turn">
-                  {currentTurn === "white" ? "White" : "Black"}'s Turn
-                  {isCheck && <span className="text-red-600 dark:text-red-400 ml-2" data-testid="text-check">- Check!</span>}
-                </p>
-                <p className="text-sm text-muted-foreground mt-1 h-5" data-testid="text-move-count">
-                  {moveCount > 0 ? `Move ${moveCount}` : '\u00A0'}
-                </p>
-              </>
-            )}
-          </div>
+      <main className="flex-1 flex items-center justify-center p-4">
+        <div className="w-full max-w-7xl">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6 items-start">
+            <div className="flex flex-col items-center">
+              {gameResult ? (
+                <div className="text-center mb-4" data-testid="text-game-result">
+                  <p className="text-xl sm:text-2xl font-bold text-foreground mb-2">
+                    {gameResult.winner === "draw" 
+                      ? "Draw!" 
+                      : `${gameResult.winner === "white" ? "White" : "Black"} Wins!`
+                    }
+                  </p>
+                  <p className="text-sm text-muted-foreground capitalize">
+                    {gameResult.reason}
+                  </p>
+                </div>
+              ) : isCheck && (
+                <div className="text-center mb-4">
+                  <p className="text-lg font-medium text-red-600 dark:text-red-400" data-testid="text-check">
+                    Check!
+                  </p>
+                </div>
+              )}
+              
+              <ChessBoard 
+                onMove={handleMove} 
+                onTurnChange={handleTurnChange} 
+                onGameEnd={handleGameEnd}
+                onCheckChange={handleCheckChange}
+                onBoardStateChange={handleBoardStateChange}
+              />
+            </div>
 
-          <div className="flex justify-center mb-4">
-            <BestMoveDisplay fen={currentFEN} disabled={!!gameResult} />
+            <div className="lg:sticky lg:top-4">
+              <BestMoveDisplay 
+                fen={currentFEN} 
+                disabled={!!gameResult}
+                currentTurn={currentTurn}
+                moveCount={moveCount}
+              />
+            </div>
           </div>
-          
-          <ChessBoard 
-            onMove={handleMove} 
-            onTurnChange={handleTurnChange} 
-            onGameEnd={handleGameEnd}
-            onCheckChange={handleCheckChange}
-            onBoardStateChange={handleBoardStateChange}
-          />
         </div>
       </main>
     </div>

@@ -16,10 +16,23 @@ A beautiful wooden chess board web application featuring classic aesthetics with
 - ✅ Fixed pawn attack detection for empty squares (critical for castling validation)
 - ✅ Added UI feedback for game results (winner display and reason)
 - ✅ All chess rules fully enforced and tested
-- ✅ **Stockfish API Integration** - Added "Get Hint" button that fetches best move suggestions using Stockfish API
+- ✅ **Enhanced Stockfish API Integration** - Comprehensive chess engine analysis
   - FEN (Forsyth-Edwards Notation) generator for board state
-  - Real-time best move suggestions displayed in algebraic notation
-  - Disabled during game over state
+  - Real-time position evaluation with advantage score (+/- format)
+  - Mate detection (shows "M+5" for mate in 5 moves, etc.)
+  - Best move suggestion in algebraic notation
+  - Continuation line showing next 2-3 moves
+  - Automatic evaluation updates after each move (with caching)
+  - Non-blocking API calls with loading states
+- ✅ **Improved UI Layout** - Side-by-side board and analysis panel
+  - Chess board positioned on the left with centered alignment
+  - Right-side analysis panel (sticky on desktop) showing:
+    - Current turn and move number
+    - Position evaluation score
+    - Best move and continuation
+    - API status (Evaluating/Ready/Error)
+  - Responsive grid layout (stacks vertically on mobile, side-by-side on desktop)
+  - Check indicator moved to above the board
 
 ## User Preferences
 
