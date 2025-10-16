@@ -13,7 +13,7 @@ interface BestMoveDisplayProps {
 interface StockfishResponse {
   success: boolean;
   bestmove?: string;
-  eval?: number | null;
+  evaluation?: number | null;
   mate?: number | null;
   continuation?: string;
 }
@@ -40,12 +40,13 @@ export function BestMoveDisplay({ fen, disabled, currentTurn, moveCount }: BestM
       console.log("Stockfish response:", data);
 
       if (data.success && data.bestmove) {
-        setBestMove(data.bestmove);
+        const move = data.bestmove.replace('bestmove ', '').split(' ')[0];
+        setBestMove(move);
         
         if (data.mate !== null && data.mate !== undefined) {
           setEvaluation({ score: 0, mate: data.mate });
-        } else if (data.eval !== null && data.eval !== undefined) {
-          setEvaluation({ score: data.eval / 100 });
+        } else if (data.evaluation !== null && data.evaluation !== undefined) {
+          setEvaluation({ score: data.evaluation });
         } else {
           setEvaluation({ score: 0 });
         }
@@ -54,7 +55,7 @@ export function BestMoveDisplay({ fen, disabled, currentTurn, moveCount }: BestM
           const moves = data.continuation.split(' ').slice(0, 3);
           setContinuation(moves);
         } else {
-          setContinuation([data.bestmove]);
+          setContinuation([move]);
         }
       } else {
         setError("No evaluation available");
