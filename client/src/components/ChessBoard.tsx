@@ -65,6 +65,11 @@ const createInitialBoard = (): (Piece | null)[][] => [
   ],
 ];
 
+interface Arrow {
+  from: Position;
+  to: Position;
+}
+
 export function ChessBoard({ onMove, onTurnChange, onGameEnd, onCheckChange, onBoardStateChange }: ChessBoardProps) {
   const [board, setBoard] = useState<(Piece | null)[][]>(createInitialBoard);
   const [selectedSquare, setSelectedSquare] = useState<Position | null>(null);
@@ -80,9 +85,79 @@ export function ChessBoard({ onMove, onTurnChange, onGameEnd, onCheckChange, onB
   });
   const [isCheck, setIsCheck] = useState(false);
   const [gameOver, setGameOver] = useState(false);
+  const [arrows, setArrows] = useState<Arrow[]>([]);
+  const [arrowStart, setArrowStart] = useState<Position | null>(null);
+  const [touchEndSquare, setTouchEndSquare] = useState<Position | null>(null);
+
+  const handleSquareRightClick = (e: React.MouseEvent, row: number, col: number) => {
+    e.preventDefault();
+    setArrowStart({ row, col });
+  };
+
+  const handleTouchStart = (e: React.TouchEvent, row: number, col: number) => {
+    const touch = e.touches[0];
+    if (touch) {
+      e.preventDefault();
+      setArrowStart({ row, col });
+      setTouchEndSquare(null);
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!arrowStart) return;
+    e.preventDefault();
+    const touch = e.touches[0];
+    if (touch) {
+      const element = document.elementFromPoint(touch.clientX, touch.clientY);
+      if (element) {
+        const testId = element.getAttribute('data-testid');
+        if (testId?.startsWith('square-')) {
+          const file = testId[7];
+          const rank = testId[8];
+          const col = files.indexOf(file);
+          const row = ranks.indexOf(rank);
+          if (col >= 0 && row >= 0) {
+            setTouchEndSquare({ row, col });
+          }
+        }
+      }
+    }
+  };
+
+  const handleTouchEnd = () => {
+    if (arrowStart && touchEndSquare && (arrowStart.row !== touchEndSquare.row || arrowStart.col !== touchEndSquare.col)) {
+      handleSquareRightRelease(touchEndSquare.row, touchEndSquare.col);
+    } else {
+      setArrowStart(null);
+    }
+    setTouchEndSquare(null);
+  };
+
+  const handleSquareRightRelease = (row: number, col: number) => {
+    if (arrowStart && (arrowStart.row !== row || arrowStart.col !== col)) {
+      const newArrow = { from: arrowStart, to: { row, col } };
+      const existingIndex = arrows.findIndex(
+        a => a.from.row === newArrow.from.row && 
+             a.from.col === newArrow.from.col && 
+             a.to.row === newArrow.to.row && 
+             a.to.col === newArrow.to.col
+      );
+      
+      if (existingIndex >= 0) {
+        setArrows(arrows.filter((_, i) => i !== existingIndex));
+      } else {
+        setArrows([...arrows, newArrow]);
+      }
+    }
+    setArrowStart(null);
+  };
 
   const handleSquareClick = (row: number, col: number) => {
     if (gameOver) return;
+    
+    if (arrows.length > 0) {
+      setArrows([]);
+    }
     
     const clickedPiece = board[row][col];
 
@@ -129,6 +204,7 @@ export function ChessBoard({ onMove, onTurnChange, onGameEnd, onCheckChange, onB
         setLastMove({ from, to });
         setSelectedSquare(null);
         setValidMoves([]);
+        setArrows([]);
         
         const nextTurn = currentTurn === "white" ? "black" : "white";
         const inCheck = isKingInCheck(newBoard, nextTurn, newGameState);
@@ -178,6 +254,50 @@ export function ChessBoard({ onMove, onTurnChange, onGameEnd, onCheckChange, onB
     return validMoves.some(move => move.row === row && move.col === col);
   };
 
+  const getSquareCenter = (row: number, col: number) => {
+    return {
+      x: (col + 0.5) * 12.5,
+      y: (row + 0.5) * 12.5
+    };
+  };
+
+  const renderArrow = (arrow: Arrow) => {
+    const from = getSquareCenter(arrow.from.row, arrow.from.col);
+    const to = getSquareCenter(arrow.to.row, arrow.to.col);
+    
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const angle = Math.atan2(dy, dx);
+    const length = Math.sqrt(dx * dx + dy * dy);
+    
+    const arrowHeadLength = 2;
+    const arrowHeadWidth = 1.5;
+    const endX = to.x - Math.cos(angle) * arrowHeadLength;
+    const endY = to.y - Math.sin(angle) * arrowHeadLength;
+    
+    return (
+      <g key={`${arrow.from.row}-${arrow.from.col}-${arrow.to.row}-${arrow.to.col}`}>
+        <line
+          x1={from.x}
+          y1={from.y}
+          x2={endX}
+          y2={endY}
+          stroke="rgba(255, 170, 0, 0.8)"
+          strokeWidth="0.6"
+          strokeLinecap="round"
+        />
+        <polygon
+          points={`
+            ${to.x},${to.y}
+            ${to.x - arrowHeadLength * Math.cos(angle) - arrowHeadWidth * Math.sin(angle)},${to.y - arrowHeadLength * Math.sin(angle) + arrowHeadWidth * Math.cos(angle)}
+            ${to.x - arrowHeadLength * Math.cos(angle) + arrowHeadWidth * Math.sin(angle)},${to.y - arrowHeadLength * Math.sin(angle) - arrowHeadWidth * Math.cos(angle)}
+          `}
+          fill="rgba(255, 170, 0, 0.8)"
+        />
+      </g>
+    );
+  };
+
   return (
     <div className="flex flex-col items-center gap-4 p-4 w-full max-w-2xl mx-auto">
       <div className="relative w-full">
@@ -187,7 +307,11 @@ export function ChessBoard({ onMove, onTurnChange, onGameEnd, onCheckChange, onB
             boxShadow: "inset 0 2px 4px rgba(0,0,0,0.3), 0 8px 16px rgba(0,0,0,0.4)"
           }}
         >
-          <div className="grid grid-cols-8 gap-0 border-2 border-[hsl(25,35%,18%)] aspect-square w-full">
+          <div 
+            className="relative grid grid-cols-8 gap-0 border-2 border-[hsl(25,35%,18%)] aspect-square w-full"
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+          >
             {ranks.map((rank, rowIndex) => (
               files.map((file, colIndex) => {
                 const isLight = (rowIndex + colIndex) % 2 === 0;
@@ -201,6 +325,9 @@ export function ChessBoard({ onMove, onTurnChange, onGameEnd, onCheckChange, onB
                     key={`${file}${rank}`}
                     data-testid={`square-${file}${rank}`}
                     onClick={() => handleSquareClick(rowIndex, colIndex)}
+                    onContextMenu={(e) => handleSquareRightClick(e, rowIndex, colIndex)}
+                    onMouseUp={() => arrowStart && handleSquareRightRelease(rowIndex, colIndex)}
+                    onTouchStart={(e) => handleTouchStart(e, rowIndex, colIndex)}
                     className={`
                       relative w-full aspect-square transition-all duration-200
                       ${isLight 
@@ -252,6 +379,14 @@ export function ChessBoard({ onMove, onTurnChange, onGameEnd, onCheckChange, onB
                 );
               })
             ))}
+            
+            <svg
+              className="absolute inset-0 w-full h-full pointer-events-none"
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+            >
+              {arrows.map(arrow => renderArrow(arrow))}
+            </svg>
           </div>
         </div>
       </div>

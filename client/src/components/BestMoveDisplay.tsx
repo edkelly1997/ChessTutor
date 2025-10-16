@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Lightbulb, Loader2 } from "lucide-react";
+import { Lightbulb, Loader2, TrendingUp, TrendingDown, Minus } from "lucide-react";
 
 interface BestMoveDisplayProps {
   fen: string;
@@ -20,6 +20,7 @@ interface StockfishResponse {
 
 export function BestMoveDisplay({ fen, disabled, currentTurn, moveCount }: BestMoveDisplayProps) {
   const [evaluation, setEvaluation] = useState<{ score: number; mate?: number } | null>(null);
+  const [prevEvaluation, setPrevEvaluation] = useState<{ score: number; mate?: number } | null>(null);
   const [bestMove, setBestMove] = useState<string | null>(null);
   const [continuation, setContinuation] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
@@ -43,13 +44,14 @@ export function BestMoveDisplay({ fen, disabled, currentTurn, moveCount }: BestM
         const move = data.bestmove.replace('bestmove ', '').split(' ')[0];
         setBestMove(move);
         
-        if (data.mate !== null && data.mate !== undefined) {
-          setEvaluation({ score: 0, mate: data.mate });
-        } else if (data.evaluation !== null && data.evaluation !== undefined) {
-          setEvaluation({ score: data.evaluation });
-        } else {
-          setEvaluation({ score: 0 });
-        }
+        const newEval = data.mate !== null && data.mate !== undefined
+          ? { score: 0, mate: data.mate }
+          : data.evaluation !== null && data.evaluation !== undefined
+          ? { score: data.evaluation }
+          : { score: 0 };
+        
+        setPrevEvaluation(evaluation);
+        setEvaluation(newEval);
 
         if (data.continuation) {
           const moves = data.continuation.split(' ').slice(1, 6);
@@ -81,6 +83,30 @@ export function BestMoveDisplay({ fen, disabled, currentTurn, moveCount }: BestM
     }
     return evaluation.score > 0 ? `+${evaluation.score.toFixed(2)}` : evaluation.score.toFixed(2);
   };
+
+  const getEvaluationTrend = () => {
+    if (!evaluation || !prevEvaluation) return null;
+    
+    const convertToComparable = (evalData: { score: number; mate?: number }) => {
+      if (evalData.mate !== undefined) {
+        return evalData.mate > 0 
+          ? 100 - evalData.mate
+          : -100 - evalData.mate;
+      }
+      return evalData.score;
+    };
+    
+    const currentScore = convertToComparable(evaluation);
+    const prevScore = convertToComparable(prevEvaluation);
+    
+    const diff = currentScore - prevScore;
+    
+    if (Math.abs(diff) < 0.1) return { icon: Minus, text: "Stable", color: "text-muted-foreground" };
+    if (diff > 0) return { icon: TrendingUp, text: `+${diff.toFixed(2)}`, color: "text-green-600 dark:text-green-400" };
+    return { icon: TrendingDown, text: diff.toFixed(2), color: "text-red-600 dark:text-red-400" };
+  };
+
+  const trend = getEvaluationTrend();
 
   return (
     <Card>
@@ -118,9 +144,17 @@ export function BestMoveDisplay({ fen, disabled, currentTurn, moveCount }: BestM
           ) : error ? (
             <p className="text-sm text-red-600 dark:text-red-400" data-testid="text-eval-error">{error}</p>
           ) : (
-            <p className="text-2xl font-bold" data-testid="text-evaluation">
-              {formatEvaluation()}
-            </p>
+            <div className="flex items-center gap-2">
+              <p className="text-2xl font-bold" data-testid="text-evaluation">
+                {formatEvaluation()}
+              </p>
+              {trend && (
+                <div className={`flex items-center gap-1 text-sm ${trend.color}`} data-testid="text-eval-trend">
+                  <trend.icon className="w-4 h-4" />
+                  <span>{trend.text}</span>
+                </div>
+              )}
+            </div>
           )}
         </div>
 
